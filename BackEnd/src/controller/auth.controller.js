@@ -32,26 +32,30 @@ const getUserById = async (req, res) => {
 };
 const register = async (req, res) => {
   const { username, email, password } = req.body;
+  if (!username || !email || !password) {
+    return res.status(400).json({ message: "All fields are required" });
+  }
+
   try {
     const existUser = await User.findOne({ email });
     if (existUser) {
       return res.status(409).json({ message: "User already exists" });
     }
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({
-      username,
-      email,
-      password: hashedPassword,
-    });
+    const newUser = new User({ username, email, password: hashedPassword });
     await newUser.save();
+
     res.status(201).json({
       message: "User registered successfully",
+      user: newUser.toJSON(),
     });
   } catch (error) {
     console.error("Error registering user:", error);
-    return res.status(500).json({ message: "Error registering user", error });
+    res.status(500).json({ message: "Error registering user", error });
   }
 };
+
 const login = async (req, res) => {
   const { email, password } = req.body;
   try {
