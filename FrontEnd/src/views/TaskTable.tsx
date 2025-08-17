@@ -237,7 +237,7 @@ const TaskTable = () => {
     console.log("This is form data:",formData);
     setModalOpen(false);
     setisEditingTask(false);
-    setEditTask(null);
+    setEditTask();
     form.reset();
     fetchData();
   };
